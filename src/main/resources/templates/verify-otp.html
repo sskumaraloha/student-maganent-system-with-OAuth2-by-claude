@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - Student Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+        .card-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px 15px 0 0 !important; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header text-center py-4">
+                    <h3 class="text-white mb-0">✉️ Verify Email</h3>
+                    <small class="text-white-50">Enter the verification code</small>
+                </div>
+                <div class="card-body p-4">
+                    <div id="alertBox" class="alert d-none" role="alert"></div>
+
+                    <p class="text-center text-muted">Please check your email inbox for the verification link. If you received a token, enter it below.</p>
+
+                    <form id="verifyForm">
+                        <div class="mb-3">
+                            <label for="token" class="form-label">Verification Token</label>
+                            <input type="text" class="form-control" id="token" placeholder="Paste your verification token" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 mb-3">Verify Email</button>
+                    </form>
+
+                    <div class="text-center">
+                        <button class="btn btn-link" id="resendBtn">Resend verification email</button>
+                    </div>
+
+                    <div class="text-center mt-2">
+                        <a href="/login" class="text-decoration-none">Back to login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const tokenFromUrl = urlParams.get('token');
+    if (tokenFromUrl) {
+        document.getElementById('token').value = tokenFromUrl;
+        verifyToken(tokenFromUrl);
+    }
+
+    document.getElementById('verifyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        verifyToken(document.getElementById('token').value);
+    });
+
+    async function verifyToken(token) {
+        try {
+            const response = await fetch(`/api/v1/auth/verify-email?token=${token}`);
+            const data = await response.json();
+            if (data.success) {
+                showAlert('Email verified successfully! Redirecting to login...', 'success');
+                setTimeout(() => window.location.href = '/login', 2000);
+            } else {
+                showAlert(data.message || 'Verification failed', 'danger');
+            }
+        } catch (err) {
+            showAlert('Connection error. Please try again.', 'danger');
+        }
+    }
+
+    document.getElementById('resendBtn').addEventListener('click', async () => {
+        const email = prompt('Enter your email to resend verification:');
+        if (!email) return;
+        try {
+            const response = await fetch(`/api/v1/auth/resend-verification?email=${encodeURIComponent(email)}`, { method: 'POST' });
+            const data = await response.json();
+            showAlert(data.message || 'Verification email sent', 'info');
+        } catch (err) {
+            showAlert('Connection error.', 'danger');
+        }
+    });
+
+    function showAlert(msg, type) {
+        const box = document.getElementById('alertBox');
+        box.className = `alert alert-${type}`;
+        box.textContent = msg;
+        box.classList.remove('d-none');
+    }
+</script>
+</body>
+</html>

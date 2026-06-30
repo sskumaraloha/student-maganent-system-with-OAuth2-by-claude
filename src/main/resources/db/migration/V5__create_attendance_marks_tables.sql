@@ -1,0 +1,43 @@
+CREATE TABLE IF NOT EXISTS attendance (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    student_id CHAR(36) NOT NULL,
+    subject_id CHAR(36) NOT NULL,
+    teacher_id CHAR(36) NOT NULL,
+    attendance_date DATE NOT NULL,
+    status ENUM('PRESENT', 'ABSENT', 'LATE', 'EXCUSED') NOT NULL,
+    remarks TEXT,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME,
+    created_by VARCHAR(255),
+    updated_by VARCHAR(255),
+    UNIQUE KEY uk_attendance_student_subject_date (student_id, subject_id, attendance_date),
+    INDEX idx_attendance_student (student_id),
+    INDEX idx_attendance_date (attendance_date),
+    INDEX idx_attendance_subject (subject_id),
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+    FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
+    FOREIGN KEY (teacher_id) REFERENCES teachers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS marks (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    student_id CHAR(36) NOT NULL,
+    subject_id CHAR(36) NOT NULL,
+    teacher_id CHAR(36) NOT NULL,
+    exam_type VARCHAR(50) NOT NULL,
+    marks_obtained DECIMAL(5,2) NOT NULL,
+    total_marks DECIMAL(5,2) NOT NULL,
+    grade VARCHAR(5),
+    remarks TEXT,
+    academic_year VARCHAR(10),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME,
+    created_by VARCHAR(255),
+    updated_by VARCHAR(255),
+    UNIQUE KEY uk_marks_student_subject_exam (student_id, subject_id, exam_type),
+    INDEX idx_marks_student (student_id),
+    INDEX idx_marks_subject (subject_id),
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+    FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
+    FOREIGN KEY (teacher_id) REFERENCES teachers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
